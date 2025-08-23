@@ -51,6 +51,67 @@ POSITION_ALIGNMENT_MAP = {
     "top_right": 9
 }
 
+def parse_font_size(font_size_input, video_resolution, base_font_size=16):
+    """
+    解析字体大小输入，支持px、rem、em、%等相对单位
+    
+    Args:
+        font_size_input: 字体大小输入，可以是数字、字符串
+        video_resolution: 视频分辨率元组 (width, height)
+        base_font_size: 基础字体大小，用于rem和em单位计算，默认16px
+    
+    Returns:
+        int: 解析后的像素值
+    """
+    if isinstance(font_size_input, (int, float)):
+        return int(font_size_input)
+    
+    if isinstance(font_size_input, str):
+        # 移除空格
+        font_size_input = font_size_input.strip()
+        
+        # 处理rem单位 (相对于根元素字体大小)
+        if font_size_input.endswith('rem'):
+            try:
+                rem_value = float(font_size_input[:-3])
+                return int(rem_value * base_font_size)
+            except ValueError:
+                logger.warning(f"Invalid rem value: {font_size_input}")
+        
+        # 处理em单位 (相对于父元素字体大小)
+        elif font_size_input.endswith('em'):
+            try:
+                em_value = float(font_size_input[:-2])
+                return int(em_value * base_font_size)
+            except ValueError:
+                logger.warning(f"Invalid em value: {font_size_input}")
+        
+        # 处理百分比 (相对于视频高度)
+        elif font_size_input.endswith('%'):
+            try:
+                percent_value = float(font_size_input[:-1])
+                return int(video_resolution[1] * percent_value / 100)
+            except ValueError:
+                logger.warning(f"Invalid percentage value: {font_size_input}")
+        
+        # 处理px单位
+        elif font_size_input.endswith('px'):
+            try:
+                return int(float(font_size_input[:-2]))
+            except ValueError:
+                logger.warning(f"Invalid px value: {font_size_input}")
+        
+        # 尝试直接解析为数字
+        try:
+            return int(float(font_size_input))
+        except ValueError:
+            logger.warning(f"Invalid font size value: {font_size_input}")
+    
+    # 默认返回视频高度的5%
+    default_size = int(video_resolution[1] * 0.05)
+    logger.info(f"Using default font size: {default_size}px (5% of video height)")
+    return default_size
+
 def rgb_to_ass_color(rgb_color):
     """Convert RGB hex to ASS (&HAABBGGRR)."""
     if isinstance(rgb_color, str):
@@ -258,7 +319,10 @@ def create_style_line(style_options, video_resolution):
     outline_color = rgb_to_ass_color(style_options.get('outline_color', '#000000'))
     box_color = rgb_to_ass_color(style_options.get('box_color', '#000000'))
 
-    font_size = style_options.get('font_size', int(video_resolution[1] * 0.05))
+    # 使用新的字体大小解析函数
+    font_size = parse_font_size(style_options.get('font_size'), video_resolution)
+    logger.info(f"Parsed font size: {font_size}px from input: {style_options.get('font_size')}")
+    
     bold = '1' if style_options.get('bold', False) else '0'
     italic = '1' if style_options.get('italic', False) else '0'
     underline = '1' if style_options.get('underline', False) else '0'
@@ -318,7 +382,7 @@ def handle_classic(transcription_result, style_options, replace_dict, video_reso
     max_words_per_line = int(style_options.get('max_words_per_line', 0))
     all_caps = style_options.get('all_caps', False)
     if style_options['font_size'] is None:
-        style_options['font_size'] = int(video_resolution[1] * 0.05)
+        style_options['font_size'] = parse_font_size(None, video_resolution)
 
     position_str = style_options.get('position', 'middle_center')
     alignment_str = style_options.get('alignment', 'center')
@@ -352,7 +416,7 @@ def handle_karaoke(transcription_result, style_options, replace_dict, video_reso
     max_words_per_line = int(style_options.get('max_words_per_line', 0))
     all_caps = style_options.get('all_caps', False)
     if style_options['font_size'] is None:
-        style_options['font_size'] = int(video_resolution[1] * 0.05)
+        style_options['font_size'] = parse_font_size(None, video_resolution)
 
     position_str = style_options.get('position', 'middle_center')
     alignment_str = style_options.get('alignment', 'center')
@@ -414,7 +478,7 @@ def handle_highlight(transcription_result, style_options, replace_dict, video_re
     max_words_per_line = int(style_options.get('max_words_per_line', 0))
     all_caps = style_options.get('all_caps', False)
     if style_options['font_size'] is None:
-        style_options['font_size'] = int(video_resolution[1] * 0.05)
+        style_options['font_size'] = parse_font_size(None, video_resolution)
 
     position_str = style_options.get('position', 'middle_center')
     alignment_str = style_options.get('alignment', 'center')
@@ -494,7 +558,7 @@ def handle_underline(transcription_result, style_options, replace_dict, video_re
     max_words_per_line = int(style_options.get('max_words_per_line', 0))
     all_caps = style_options.get('all_caps', False)
     if style_options['font_size'] is None:
-        style_options['font_size'] = int(video_resolution[1] * 0.05)
+        style_options['font_size'] = parse_font_size(None, video_resolution)
 
     position_str = style_options.get('position', 'middle_center')
     alignment_str = style_options.get('alignment', 'center')
@@ -552,7 +616,7 @@ def handle_word_by_word(transcription_result, style_options, replace_dict, video
     max_words_per_line = int(style_options.get('max_words_per_line', 0))
     all_caps = style_options.get('all_caps', False)
     if style_options['font_size'] is None:
-        style_options['font_size'] = int(video_resolution[1] * 0.05)
+        style_options['font_size'] = parse_font_size(None, video_resolution)
 
     position_str = style_options.get('position', 'middle_center')
     alignment_str = style_options.get('alignment', 'center')
@@ -627,7 +691,7 @@ def srt_to_ass(transcription_result, style_type, settings, replace_dict, video_r
     style_options = {**default_style_settings, **settings}
 
     if style_options['font_size'] is None:
-        style_options['font_size'] = int(video_resolution[1] * 0.05)
+        style_options['font_size'] = parse_font_size(None, video_resolution)
 
     ass_header = generate_ass_header(style_options, video_resolution)
     if isinstance(ass_header, dict) and 'error' in ass_header:
@@ -660,7 +724,7 @@ def parse_time_string(time_str):
         # Try ss.ms only
         try:
             return float(time_str)
-        except Exception:
+        except ValueError:
             raise ValueError(f"Invalid time string: {time_str}")
     h, m, s = match.groups(default="0")
     total_seconds = int(h) * 3600 + int(m) * 60 + float(s)
