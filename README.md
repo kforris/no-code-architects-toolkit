@@ -1,41 +1,22 @@
-
 ![Original Logo Symbol](https://github.com/user-attachments/assets/75173cf4-2502-4710-998b-6b81740ae1bd)
 
-# No-Code Architects Toolkit API 
+# No-Code Architects Toolkit API
 
-Tired of wasting thousands of dollars on API subscriptions to support all your automations? What if there was a free alternative?
-
-The 100% FREE No-Code Architects Toolkit API processes different types of media. It is built in Python using Flask.
+The No-Code Architects Toolkit is a Flask API for media jobs. For example, a workflow can combine audio clips, transcribe the result and add captions to a video. You run the service and provide its storage. Hosting, storage and network traffic can incur charges.
 
 ## What Can It Do?
 
-The API can convert audio files. It creates transcriptions of content. It translates content between languages. It adds captions to videos. It can do very complicated media processing for content creation. The API can also manage files across multiple cloud services like Google Drive, Amazon S3, Google Cloud Storage, and Dropbox.
+Start with the [Docker Compose guide](docker-compose.md) if you want to run a local instance. For n8n and MinIO, use the [local stack guide](docker-compose.local.minio.n8n.md). The installation guides below also cover Google Cloud and DigitalOcean.
 
-You can deploy this toolkit in several ways. It works with Docker. It runs on Google Cloud Platform. It functions on Digital Ocean. You can use it with any system that hosts Docker.
-
-Easily replace services like ChatGPT Whisper, Cloud Convert, Createomate, JSON2Video, PDF(dot)co, Placid and OCodeKit.
+To check the storage connection, send `GET /v1/toolkit/test` with the `x-api-key` header. This request uploads a temporary file and returns its URL. Use a test bucket. The [test endpoint documentation](docs/toolkit/test.md) describes the response.
 
 ## 👥 No-Code Architects Community
 
-Want help? Join a supportive community and get dedicated tech support.
-
-Join the ONLY community where you learn to leverage AI automation and content to grow your business (and streamline your biz).
-
-Who's this for?
-- Coaches and consultants
-- AI Automation agencies
-- SMMA & Content agencies
-- SaaS Startup Founders
-
-Get courses, community, support, daily calls and more.
-
-Join the **[No-Code Architects Community](https://www.skool.com/no-code-architects)** today!
-
----
+The upstream [No-Code Architects Community](https://www.skool.com/no-code-architects) offers courses and support calls.
 
 ## API Endpoints
 
-Each endpoint is supported by robust payload validation and detailed API documentation to facilitate easy integration and usage.
+The endpoint links below open the upstream documentation. For the routes in this fork, compare the [local docs](docs/) with the [route definitions](routes/).
 
 ### Audio
 
@@ -306,7 +287,7 @@ For local development with integrated S3-compatible storage and workflow automat
 
 ## Contributing To the NCA Toolkit API
 
-We welcome contributions from the public! If you'd like to contribute to this project, please follow these steps:
+For contributions to the upstream project, follow its branch policy.
 
 1. Fork the repository
 2. Create a new branch for your feature or bug fix
@@ -328,9 +309,7 @@ Thank you for your contributions!
 
 ## How To Get Support
 
-Get courses, community, support daily calls and more.
-
-Join the **[No-Code Architects Community](https://www.skool.com/no-code-architects)** today!
+For help with an integration, contact the [No-Code Architects Community](https://www.skool.com/no-code-architects).
 
 ## License
 
